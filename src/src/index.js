@@ -1,0 +1,51 @@
+src/index.js 
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/") {
+      return new Response("NEXTRADER est en ligne !", {
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
+    }
+
+    if (url.pathname === "/webhook" && request.method === "POST") {
+      const update = await request.json();
+
+      if (update.message) {
+        const chatId = update.message.chat.id;
+        const message = update.message.text || "";
+
+        let reply = "Bienvenue sur NEXTRADER !";
+
+        if (message === "/start") {
+          reply = "NEXTRADER est démarré en mode simulation. Aucun argent réel ne sera utilisé.";
+        } else if (message === "/status") {
+          reply = "NEXTRADER est actif. Mode : simulation. Capital fictif : 1 000 €.";
+        } else if (message === "/markets") {
+          reply = "Marchés surveillés : BTC/EUR, ETH/EUR et SOL/EUR.";
+        } else if (message === "/help") {
+          reply = "Commandes : /start /status /markets /performance /history /pause /resume /settings /help";
+        } else {
+          reply = "Commande inconnue. Utilise /help.";
+        }
+
+        await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: reply
+          })
+        });
+      }
+
+      return new Response("OK");
+    }
+
+    return new Response("NEXTRADER : page introuvable", { status: 404 });
+  }
+};
+
+Envoyé de mon iPhone
