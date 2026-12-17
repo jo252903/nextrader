@@ -31,14 +31,23 @@ export default {
           reply = "Commande inconnue. Utilise /help.";
         }
 
-        await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: reply
-          })
-        });
+        const telegramResponse = await fetch(
+  `https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`,
+  {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: reply
+    })
+  }
+);
+
+const telegramResult = await telegramResponse.json();
+
+console.log("Réponse Telegram :", telegramResult);
+
+      
       }
 
       return new Response("OK");
