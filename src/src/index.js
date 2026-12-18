@@ -121,7 +121,8 @@ console.log("Réponse Telegram : " + JSON.stringify(telegramResult));
 const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
 
 for (const symbol of symbols) {
-  try {
+  await new Promise(resolve => setTimeout(resolve, 1500));
+try {
     const response = await fetch(
       
 `https://api.exchange.coinbase.com/products/${symbol}/candles?granularity=300&start=${new Date(Date.now()-9000000).toISOString()}&end=${new Date().toISOString()}`,
