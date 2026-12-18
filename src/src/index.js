@@ -101,7 +101,20 @@ console.log("Réponse Telegram : " + JSON.stringify(telegramResult));
     }
 
     return new Response("NEXTRADER : page introuvable", { status: 404 });
+   },
+
+  async scheduled(event, env, ctx) {
+    const paused = (await env.NEXTRADER_DATA.get("paused")) === "true";
+
+    if (paused) {
+      console.log("NEXTRADER est en pause.");
+      return;
+    }
+
+    console.log("NEXTRADER : déclenchement automatique reçu. Mode simulation.");
   }
 };
+
+
 
 
