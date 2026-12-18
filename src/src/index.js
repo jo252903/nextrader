@@ -125,7 +125,8 @@ for (const symbol of symbols) {
     const response = await fetch(
       
 `https://api.exchange.coinbase.com/products/${symbol}/candles?granularity=300&start=${new Date(Date.now()-9000000).toISOString()}&end=${new Date().toISOString()}`,
-      { headers: { "Accept": "application/json" } }
+      { headers: { "Accept": "application/json", "User-Agent": "NEXTRADER/1.0" } }
+
     );
 
     if (!response.ok) {
