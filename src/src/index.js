@@ -47,7 +47,7 @@ export default {
 
 
  } else if (message === "/help") {
-          reply = "Commandes : /start /status /markets /performance /history /pause /resume /settings /help";
+          reply = "Commandes : /start /status /markets /prices /performance /history /pause /resume /settings /help";
         } else {
           reply = "Commande inconnue. Utilise /help.";
         }
