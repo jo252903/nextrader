@@ -27,6 +27,9 @@ export default {
           reply = "Marchés surveillés : BTC/EUR, ETH/EUR et SOL/EUR.";
         }  else if (message === "/performance") {
   reply = "Performances : aucun trade simulé pour le moment. Capital initial : 1 000 €.";
+   } else if (message === "/history") {
+        reply = "Historique : aucun trade simulé pour le moment.";
+
 
 
  } else if (message === "/help") {
