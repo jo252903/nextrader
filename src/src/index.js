@@ -117,7 +117,75 @@ console.log("Réponse Telegram : " + JSON.stringify(telegramResult));
       return;
     }
 
-    console.log("NEXTRADER : déclenchement automatique reçu. Mode simulation.");
+    
+const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
+
+for (const symbol of symbols) {
+  try {
+    const response = await fetch(
+      `https://api.exchange.coinbase.com/products/${symbol}/candles?granularity=300`,
+      { headers: { "Accept": "application/json" } }
+    );
+
+    if (!response.ok) {
+      console.log(`${symbol} : erreur HTTP ${response.status}`);
+      continue;
+    }
+
+    const candles = await response.json();
+    const sorted = candles.sort((a, b) => a[0] - b[0]);
+    const closes = sorted.map(candle => Number(candle[4]));
+
+    if (closes.length < 22) {
+      console.log(`${symbol} : données insuffisantes`);
+      continue;
+    }
+
+    const ema = (values, period) => {
+      const multiplier = 2 / (period + 1);
+      let result = values.slice(0, period)
+        .reduce((sum, value) => sum + value, 0) / period;
+
+      for (let i = period; i < values.length; i++) {
+        result = (values[i] - result) * multiplier + result;
+      }
+
+      return result;
+    };const ema9 = ema(closes, 9);
+const ema21 = ema(closes, 21);
+
+const recentChanges = closes.slice(-15).map((value, index, array) =>
+  index === 0 ? 0 : value - array[index - 1]
+);
+
+const gains = recentChanges.slice(1).map(value => Math.max(value, 0));
+const losses = recentChanges.slice(1).map(value => Math.max(-value, 0));
+
+const averageGain = gains.reduce((sum, value) => sum + value, 0) / 14;
+const averageLoss = losses.reduce((sum, value) => sum + value, 0) / 14;
+
+const rsi = averageLoss === 0
+  ? 100
+  : 100 - (100 / (1 + averageGain / averageLoss));
+
+let signal = "ATTENTE";
+
+if (ema9 > ema21 && rsi >= 50 && rsi <= 70) {
+  signal = "ACHAT POTENTIEL";
+} else if (ema9 < ema21 && rsi >= 30 && rsi <= 50) {
+  signal = "VENTE POTENTIELLE";
+}
+
+console.log(
+  `${symbol} | Prix : ${closes[closes.length - 1]} | EMA9 : ${ema9.toFixed(2)} | EMA21 : ${ema21.toFixed(2)} | RSI : ${rsi.toFixed(2)} | Signal : ${signal}`
+);
+
+} catch (error) {
+  console.log(`${symbol} : erreur ${error.message}`);
+}
+}
+
+
   }
 };
 
