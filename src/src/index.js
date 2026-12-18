@@ -25,7 +25,11 @@ export default {
           reply = "NEXTRADER est actif. Mode : simulation. Capital fictif : 1 000 €.";
         } else if (message === "/markets") {
           reply = "Marchés surveillés : BTC/EUR, ETH/EUR et SOL/EUR.";
-        } else if (message === "/help") {
+        }  else if (message === "/performance") {
+  reply = "Performances : aucun trade simulé pour le moment. Capital initial : 1 000 €.";
+
+
+ } else if (message === "/help") {
           reply = "Commandes : /start /status /markets /performance /history /pause /resume /settings /help";
         } else {
           reply = "Commande inconnue. Utilise /help.";
