@@ -123,12 +123,19 @@ const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
 for (const symbol of symbols) {
   await new Promise(resolve => setTimeout(resolve, 1500));
 try {
-    const response = await fetch(
-      
-`https://api.exchange.coinbase.com/products/${symbol}/candles?granularity=300&start=${new Date(Date.now()-9000000).toISOString()}&end=${new Date().toISOString()}`,
-      { headers: { "Accept": "application/json", "User-Agent": "NEXTRADER/1.0" } }
+    const start = Math.floor(Date.now() / 1000) - 9000;
+const end = Math.floor(Date.now() / 1000);
 
-    );
+const response = await fetch(
+  `https://api.coinbase.com/api/v3/brokerage/market/products/${symbol}/candles?start=${start}&end=${end}&granularity=FIVE_MINUTE&limit=30`,
+  {
+    headers: {
+      "Accept": "application/json",
+      "User-Agent": "NEXTRADER/1.0"
+    }
+  }
+);
+
 
     if (!response.ok) {
       const errorDetails = await response.text();
@@ -137,9 +144,10 @@ console.log(`${symbol} : erreur HTTP ${response.status} - ${errorDetails}`);
       continue;
     }
 
-    const candles = await response.json();
-    const sorted = candles.sort((a, b) => a[0] - b[0]);
-    const closes = sorted.map(candle => Number(candle[4]));
+    const candlesData = await response.json();
+const candles = candlesData.candles || [];
+const sorted = candles.sort((a, b) => Number(a.start) - Number(b.start));
+const closes = sorted.map(candle => Number(candle.close));
 
     if (closes.length < 22) {
       console.log(`${symbol} : données insuffisantes`);
