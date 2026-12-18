@@ -8,5 +8,9 @@
       "binding": "NEXTRADER_DATA",
       "id": "f8e91bc923ec41b58b4f8c5380dbe0d1"
     }
-  ]
+  ],
+"triggers": {
+  "crons": ["*/5 * * * *"]
+}
+
 }
