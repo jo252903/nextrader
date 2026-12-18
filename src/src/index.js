@@ -123,7 +123,8 @@ const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
 for (const symbol of symbols) {
   try {
     const response = await fetch(
-      `https://api.exchange.coinbase.com/products/${symbol}/candles?granularity=300`,
+      
+`https://api.exchange.coinbase.com/products/${symbol}/candles?granularity=300&start=${new Date(Date.now()-9000000).toISOString()}&end=${new Date().toISOString()}`
       { headers: { "Accept": "application/json" } }
     );
 
