@@ -29,7 +29,13 @@ export default {
         const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
         const prices = await Promise.all(symbols.map(async (symbol) => {
           try {
-            const response = await fetch(`https://api.exchange.coinbase.com/products/${symbol}/ticker`);
+            const response = await fetch(`https://api.exchange.coinbase.com/products/${symbol}/ticker`, {
+  headers: {
+    "Accept": "application/json"
+  }
+});
+
+
             if (!response.ok) return `${symbol} : erreur HTTP ${response.status}`;
 
             const data = await response.json();
