@@ -2,5 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "nextrader-engine",
   "main": "src/src/index.js",
-  "compatibility_date": "2026-12-17"
+  "compatibility_date": "2026-12-17",
+  "kv_namespaces": [
+    {
+      "binding": "NEXTRADER_DATA",
+      "id": "f8e91bc923ec41b58b4f8c5380dbe0d1"
+    }
+  ]
 }
