@@ -25,7 +25,21 @@ export default {
           reply = "NEXTRADER est actif. Mode : simulation. Capital fictif : 1 000 €.";
         } else if (message === "/markets") {
           reply = "Marchés surveillés : BTC/EUR, ETH/EUR et SOL/EUR.";
-        }  else if (message === "/performance") {
+      } else if (message === "/prices") {
+        const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
+        const prices = await Promise.all(symbols.map(async (symbol) => {
+          try {
+            const response = await fetch(`https://api.exchange.coinbase.com/products/${symbol}/ticker`);
+            if (!response.ok) return `${symbol} : indisponible`;
+            const data = await response.json();
+            return `${symbol} : ${Number(data.price).toFixed(2)} €`;
+          } catch {
+            return `${symbol} : erreur de récupération`;
+          }
+        }));
+        reply = "Cours Coinbase :\n" + prices.join("\n");
+
+    }  else if (message === "/performance") {
   reply = "Performances : aucun trade simulé pour le moment. Capital initial : 1 000 €.";
    } else if (message === "/history") {
         reply = "Historique : aucun trade simulé pour le moment.";
