@@ -65,7 +65,13 @@ const currentPaused = paused;
         reply = "Cours Coinbase :\n" + prices.join("\n");
 
     }  else if (message === "/performance") {
-  reply = "Performances : aucun trade simulé pour le moment. Capital initial : 1 000 €.";
+  reply = `Performances :
+Capital initial : ${portfolio.initialCapital.toFixed(2)} €
+Solde : ${portfolio.cash.toFixed(2)} €
+Valeur du portefeuille : ${portfolio.equity.toFixed(2)} €
+Trades : ${portfolio.trades.length}
+Résultat : ${(portfolio.equity - portfolio.initialCapital).toFixed(2)} €`;
+
    } else if (message === "/history") {
         reply = "Historique : aucun trade simulé pour le moment.";
 
