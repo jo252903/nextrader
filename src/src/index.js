@@ -18,14 +18,21 @@ export default {
         const message = update.message.text || "";
 
         let reply = "Bienvenue sur NEXTRADER !";
-
+const paused = (await env.NEXTRADER_DATA.get("paused")) === "true";
+const currentPaused = paused;
         if (message === "/start") {
           reply = "NEXTRADER est démarré en mode simulation. Aucun argent réel ne sera utilisé.";
         } else if (message === "/status") {
           reply = "NEXTRADER est actif. Mode : simulation. Capital fictif : 1 000 €.";
         } else if (message === "/markets") {
           reply = "Marchés surveillés : BTC/EUR, ETH/EUR et SOL/EUR.";
-      } else if (message === "/prices") {
+    } else if (message === "/pause") {
+  await env.NEXTRADER_DATA.put("paused", "true");
+  reply = "NEXTRADER est en pause.";
+} else if (message === "/resume") {
+  await env.NEXTRADER_DATA.put("paused", "false");
+  reply = "NEXTRADER est de nouveau actif.";
+  } else if (message === "/prices") {
         const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
         const prices = await Promise.all(symbols.map(async (symbol) => {
           try {
