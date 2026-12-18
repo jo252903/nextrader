@@ -18,6 +18,16 @@ export default {
         const message = update.message.text || "";
 
         let reply = "Bienvenue sur NEXTRADER !";
+        const portfolio = await env.NEXTRADER_DATA.get("portfolio", "json") || {
+  initialCapital: 1000,
+  cash: 1000,
+  equity: 1000,
+  trades: [],
+  updatedAt: new Date().toISOString()
+};
+
+await env.NEXTRADER_DATA.put("portfolio", JSON.stringify(portfolio));
+
 const paused = (await env.NEXTRADER_DATA.get("paused")) === "true";
 const currentPaused = paused;
         if (message === "/start") {
