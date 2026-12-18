@@ -30,7 +30,8 @@ export default {
         const prices = await Promise.all(symbols.map(async (symbol) => {
           try {
             const response = await fetch(`https://api.exchange.coinbase.com/products/${symbol}/ticker`);
-            if (!response.ok) return `${symbol} : indisponible`;
+            if (!response.ok) return `${symbol} : erreur HTTP ${response.status}`;
+
             const data = await response.json();
             return `${symbol} : ${Number(data.price).toFixed(2)} €`;
           } catch {
