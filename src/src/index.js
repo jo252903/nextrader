@@ -45,7 +45,8 @@ export default {
 
 const telegramResult = await telegramResponse.json();
 
-console.log("Réponse Telegram :", telegramResult);
+console.log("Réponse Telegram : " + JSON.stringify(telegramResult));
+
 
       
       }
