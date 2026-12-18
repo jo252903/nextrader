@@ -129,7 +129,9 @@ for (const symbol of symbols) {
     );
 
     if (!response.ok) {
-      console.log(`${symbol} : erreur HTTP ${response.status}`);
+      const errorDetails = await response.text();
+console.log(`${symbol} : erreur HTTP ${response.status} - ${errorDetails}`);
+
       continue;
     }
 
