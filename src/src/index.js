@@ -33,7 +33,8 @@ const currentPaused = paused;
         if (message === "/start") {
           reply = "NEXTRADER est démarré en mode simulation. Aucun argent réel ne sera utilisé.";
         } else if (message === "/status") {
-          reply = "NEXTRADER est actif. Mode : simulation. Capital fictif : 1 000 €.";
+          reply = `NEXTRADER est ${currentPaused ? "en pause" : "actif"}. Mode : simulation. Solde : ${portfolio.cash.toFixed(2)} €. Valeur du portefeuille : ${portfolio.equity.toFixed(2)} €. Trades : ${portfolio.trades.length}.`;
+
         } else if (message === "/markets") {
           reply = "Marchés surveillés : BTC/EUR, ETH/EUR et SOL/EUR.";
     } else if (message === "/pause") {
