@@ -145,10 +145,12 @@ console.log(`${symbol} : erreur HTTP ${response.status} - ${errorDetails}`);
       continue;
     }
 
-    const candlesData = await response.json();
-const candles = candlesData.candles || [];
-const sorted = candles.sort((a, b) => Number(a.start) - Number(b.start));
-const closes = sorted.map(candle => Number(candle.close));
+const candlesData = await response.json();
+const candles = candlesData;
+const sorted = candles.sort((a, b) => Number(a[0]) - Number(b[0]));
+const closes = sorted.map(candle => Number(candle[4]));
+
+
 
     if (closes.length < 22) {
       console.log(`${symbol} : données insuffisantes`);
