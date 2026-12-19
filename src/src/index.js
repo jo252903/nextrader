@@ -118,8 +118,7 @@ console.log("Réponse Telegram : " + JSON.stringify(telegramResult));
     }
 
     
-const symbols = ["BTC-EUR"];
-
+const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
 for (const symbol of symbols) {
   await new Promise(resolve => setTimeout(resolve, 1500));
 try {
