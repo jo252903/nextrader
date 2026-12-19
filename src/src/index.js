@@ -44,25 +44,45 @@ const currentPaused = paused;
   await env.NEXTRADER_DATA.put("paused", "false");
   reply = "NEXTRADER est de nouveau actif.";
   } else if (message === "/prices") {
-        const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
-        const prices = await Promise.all(symbols.map(async (symbol) => {
-          try {
-            const response = await fetch(`https://api.exchange.coinbase.com/products/${symbol}/ticker`, {
-  headers: {
-    "Accept": "application/json"
+const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
+
+const prices = await Promise.all(symbols.map(async (symbol) => {
+  try {
+    const pair = symbol === "BTC-EUR" ? "XBTEUR" :
+      symbol === "ETH-EUR" ? "ETHEUR" : "SOLEUR";
+
+    const response = await fetch(
+      `https://api.kraken.com/0/public/Ticker?pair=${pair}`,
+      {
+        headers: {
+          "Accept": "application/json"
+        }
+      }
+    );
+
+    if (!response.ok) {
+      return `${symbol} : erreur HTTP ${response.status}`;
+    }
+
+    const data = await response.json();
+
+    if (data.error && data.error.length > 0) {
+      return `${symbol} : erreur Kraken`;
+    }
+
+    const resultKey = Object.keys(data.result || {})[0];
+    const price = Number(data.result[resultKey].c[0]);
+
+    return `${symbol} : ${price.toFixed(2)} €`;
+
+  } catch {
+    return `${symbol} : erreur de récupération`;
   }
-});
+}));
+
+reply = "Cours Kraken :\n" + prices.join("\n");
 
 
-            if (!response.ok) return `${symbol} : erreur HTTP ${response.status}`;
-
-            const data = await response.json();
-            return `${symbol} : ${Number(data.price).toFixed(2)} €`;
-          } catch {
-            return `${symbol} : erreur de récupération`;
-          }
-        }));
-        reply = "Cours Coinbase :\n" + prices.join("\n");
 
     }  else if (message === "/performance") {
   reply = `Performances :
