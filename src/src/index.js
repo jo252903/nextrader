@@ -73,7 +73,16 @@ Trades : ${portfolio.trades.length}
 Résultat : ${(portfolio.equity - portfolio.initialCapital).toFixed(2)} €`;
 
    } else if (message === "/history") {
-        reply = "Historique : aucun trade simulé pour le moment.";
+      reply = portfolio.trades.length === 0
+  ? "Historique : aucun trade simulé pour le moment."
+  : "Historique des trades :\n\n" +
+    portfolio.trades.slice(-10).reverse().map(trade =>
+      `${trade.type} | ${trade.symbol}\nPrix : ${trade.entryPrice.toFixed(2)} €\n` +
+      (trade.type === "VENTE"
+        ? `Prix de vente : ${trade.exitPrice.toFixed(2)} €\nRésultat : ${trade.profit.toFixed(2)} €`
+        : `Montant investi : ${trade.invested.toFixed(2)} €`)
+    ).join("\n\n");
+
 
 
 
