@@ -117,7 +117,28 @@ console.log("Réponse Telegram : " + JSON.stringify(telegramResult));
       return;
     }
 
-    
+let portfolio = await env.NEXTRADER_DATA.get("portfolio", "json");
+
+if (!portfolio) {
+  portfolio = {
+    initialCapital: 1000,
+    cash: 1000,
+    equity: 1000,
+    positions: {},
+    trades: [],
+    updatedAt: new Date().toISOString()
+  };
+}
+
+if (!portfolio.positions) {
+  portfolio.positions = {};
+}
+
+if (!Array.isArray(portfolio.trades)) {
+  portfolio.trades = [];
+}
+  await env.NEXTRADER_DATA.put("portfolio", JSON.stringify(portfolio));
+  
 const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
 for (const symbol of symbols) {
   await new Promise(resolve => setTimeout(resolve, 1500));
@@ -196,6 +217,74 @@ if (ema9 > ema21 && rsi >= 50 && rsi <= 70) {
 } else if (ema9 < ema21 && rsi >= 30 && rsi <= 50) {
   signal = "VENTE POTENTIELLE";
 }
+  const price = closes[closes.length - 1];
+const feeRate = 0.004;
+const position = portfolio.positions[symbol];
+
+if (position) {
+  position.lastPrice = price;
+
+  const stopLoss = position.entryPrice * 0.99;
+  const takeProfit = position.entryPrice * 1.015;
+
+  if (
+    signal === "VENTE POTENTIELLE" ||
+    price <= stopLoss ||
+    price >= takeProfit
+  ) {
+    const proceeds = position.quantity * price * (1 - feeRate);
+    const profit = proceeds - position.invested;
+
+    portfolio.cash += proceeds;
+
+    portfolio.trades.push({
+      symbol,
+      type: "VENTE",
+      entryPrice: position.entryPrice,
+      exitPrice: price,
+      profit,
+      date: new Date().toISOString()
+    });
+
+    delete portfolio.positions[symbol];
+
+    console.log(`${symbol} : vente simulée. Résultat : ${profit.toFixed(2)} €`);
+  }
+} else if (signal === "ACHAT POTENTIEL" && portfolio.cash >= 100) {
+  const invested = Math.min(portfolio.cash, portfolio.initialCapital * 0.10);
+  const quantity = (invested * (1 - feeRate)) / price;
+
+  portfolio.cash -= invested;
+
+  portfolio.positions[symbol] = {
+    entryPrice: price,
+    lastPrice: price,
+    quantity,
+    invested,
+    openedAt: new Date().toISOString()
+  };
+
+  portfolio.trades.push({
+    symbol,
+    type: "ACHAT",
+    entryPrice: price,
+    invested,
+    date: new Date().toISOString()
+  });
+
+  console.log(`${symbol} : achat simulé à ${price.toFixed(2)} €`);
+}
+
+portfolio.equity = portfolio.cash +
+  Object.values(portfolio.positions).reduce(
+    (total, pos) => total + pos.quantity * pos.lastPrice,
+    0
+  );
+
+portfolio.updatedAt = new Date().toISOString();
+
+await env.NEXTRADER_DATA.put("portfolio", JSON.stringify(portfolio));
+
 
 console.log(
   `${symbol} | Prix : ${closes[closes.length - 1]} | EMA9 : ${ema9.toFixed(2)} | EMA21 : ${ema21.toFixed(2)} | RSI : ${rsi.toFixed(2)} | Signal : ${signal}`
