@@ -15,7 +15,8 @@ export default {
 
       if (update.message) {
         const chatId = update.message.chat.id;
-        const message = update.message.text || "";
+       await env.NEXTRADER_DATA.put("telegram_chat_id", String(chatId));
+ const message = update.message.text || "";
 
         let reply = "Bienvenue sur NEXTRADER !";
         const portfolio = await env.NEXTRADER_DATA.get("portfolio", "json") || {
