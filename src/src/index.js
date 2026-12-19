@@ -34,6 +34,44 @@ const currentPaused = paused;
           reply = "NEXTRADER est démarré en mode simulation. Aucun argent réel ne sera utilisé.";
         } else if (message === "/status") {
           reply = `NEXTRADER est ${currentPaused ? "en pause" : "actif"}. Mode : simulation. Solde : ${portfolio.cash.toFixed(2)} €. Valeur du portefeuille : ${portfolio.equity.toFixed(2)} €. Trades : ${portfolio.trades.length}.`;
+} else if (message === "/positions") {
+  const symbols = Object.keys(portfolio.positions);
+
+  if (symbols.length === 0) {
+    reply = "Aucune position ouverte.";
+  } else {
+    const positions = await Promise.all(symbols.map(async (symbol) => {
+      try {
+        const pair = symbol === "BTC-EUR" ? "XBTEUR" :
+          symbol === "ETH-EUR" ? "ETHEUR" : "SOLEUR";
+
+        const response = await fetch(
+          `https://api.kraken.com/0/public/Ticker?pair=${pair}`
+        );
+
+        const data = await response.json();
+        const resultKey = Object.keys(data.result || {})[0];
+
+        if (!response.ok || data.error?.length || !resultKey) {
+          return `${symbol} : cours indisponible`;
+        }
+
+        const price = Number(data.result[resultKey].c[0]);
+        const position = portfolio.positions[symbol];
+        const value = position.quantity * price * 0.996;
+        const profit = value - position.invested;
+
+        return `${symbol}
+Prix d'achat : ${position.entryPrice.toFixed(2)} €
+Cours actuel : ${price.toFixed(2)} €
+Gain/perte estimé : ${profit.toFixed(2)} €`;
+      } catch {
+        return `${symbol} : erreur de récupération`;
+      }
+    }));
+
+    reply = "POSITIONS OUVERTES :\n\n" + positions.join("\n\n");
+  }
 
         } else if (message === "/markets") {
           reply = "Marchés surveillés : BTC/EUR, ETH/EUR et SOL/EUR.";
