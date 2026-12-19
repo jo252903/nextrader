@@ -127,7 +127,8 @@ try {
 const end = Math.floor(Date.now() / 1000);
 
 const response = await fetch(
-  `https://api.coinbase.com/api/v3/brokerage/market/products/${symbol}/candles?start=${start}&end=${end}&granularity=FIVE_MINUTE&limit=30`,
+  
+`https://api.exchange.coinbase.com/products/${symbol}/candles?granularity=300&start=${new Date(start * 1000).toISOString()}&end=${new Date(end * 1000).toISOString()}`,
   {
     headers: {
       "Accept": "application/json",
