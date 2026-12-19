@@ -122,32 +122,38 @@ const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
 for (const symbol of symbols) {
   await new Promise(resolve => setTimeout(resolve, 1500));
 try {
-    const start = Math.floor(Date.now() / 1000) - 9000;
-const end = Math.floor(Date.now() / 1000);
+
+const pair = symbol === "BTC-EUR" ? "XBTEUR" :
+  symbol === "ETH-EUR" ? "ETHEUR" : "SOLEUR";
 
 const response = await fetch(
-  
-`https://api.exchange.coinbase.com/products/${symbol}/candles?granularity=300&start=${new Date(start * 1000).toISOString()}&end=${new Date(end * 1000).toISOString()}`,
+  `https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=5`,
   {
     headers: {
-      "Accept": "application/json",
-      "User-Agent": "NEXTRADER/1.0"
+      "Accept": "application/json"
     }
   }
 );
 
-
-    if (!response.ok) {
-      const errorDetails = await response.text();
-console.log(`${symbol} : erreur HTTP ${response.status} - ${errorDetails}`);
-
-      continue;
-    }
+if (!response.ok) {
+  const errorDetails = await response.text();
+  console.log(`${symbol} : erreur HTTP ${response.status} - ${errorDetails}`);
+  continue;
+}
 
 const candlesData = await response.json();
-const candles = candlesData;
+
+if (candlesData.error && candlesData.error.length > 0) {
+  console.log(`${symbol} : erreur Kraken - ${candlesData.error.join(", ")}`);
+  continue;
+}
+
+const resultKey = Object.keys(candlesData.result).find(key => key !== "last");
+const candles = candlesData.result[resultKey] || [];
 const sorted = candles.sort((a, b) => Number(a[0]) - Number(b[0]));
 const closes = sorted.map(candle => Number(candle[4]));
+
+
 
 
 
