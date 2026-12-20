@@ -58,9 +58,10 @@ async function scanKrakenMarkets() {
       }
     }
 
-    return opportunities
-      .sort((a, b) => b.change24h - a.change24h)
-      .slice(0, 10);
+return opportunities
+  .filter(market => market.volume24h >= 50000 && market.change24h >= 2)
+  .sort((a, b) => b.volume24h - a.volume24h)
+  .slice(0, 10);
 
   } catch (error) {
     console.log("Erreur scanner Kraken : " + error.message);
