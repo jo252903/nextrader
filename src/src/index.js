@@ -1,3 +1,73 @@
+async function scanKrakenMarkets() {
+  try {
+    const pairsResponse = await fetch(
+      "https://api.kraken.com/0/public/AssetPairs"
+    );
+
+    if (!pairsResponse.ok) {
+      throw new Error("Impossible de récupérer les marchés Kraken");
+    }
+
+    const pairsData = await pairsResponse.json();
+
+    if (pairsData.error?.length) {
+      throw new Error(pairsData.error.join(", "));
+    }
+
+    const eurPairs = Object.entries(pairsData.result)
+      .filter(([key, pair]) =>
+        pair.quote === "ZEUR" &&
+        pair.status === "online" &&
+        pair.wsname?.endsWith("/EUR")
+      );
+
+    const opportunities = [];
+
+    for (let i = 0; i < eurPairs.length; i += 20) {
+      const batch = eurPairs.slice(i, i + 20);
+      const pairNames = batch.map(([key]) => key).join(",");
+
+      const tickerResponse = await fetch(
+        `https://api.kraken.com/0/public/Ticker?pair=${pairNames}`
+      );
+
+      if (!tickerResponse.ok) continue;
+
+      const tickerData = await tickerResponse.json();
+
+      if (tickerData.error?.length) continue;
+
+      for (const [key, pair] of batch) {
+        const ticker = tickerData.result[key];
+
+        if (!ticker) continue;
+
+        const price = Number(ticker.c[0]);
+        const openingPrice = Number(ticker.o);
+        const volume = Number(ticker.v[1]);
+        const change = openingPrice > 0
+          ? ((price - openingPrice) / openingPrice) * 100
+          : 0;
+
+        opportunities.push({
+          market: pair.wsname,
+          price,
+          change24h: change,
+          volume24h: volume * price
+        });
+      }
+    }
+
+    return opportunities
+      .sort((a, b) => b.change24h - a.change24h)
+      .slice(0, 10);
+
+  } catch (error) {
+    console.log("Erreur scanner Kraken : " + error.message);
+    return [];
+  }
+}
+
 
 
 export default {
