@@ -445,7 +445,7 @@ const closes = sorted.slice(0, -1).map(candle => Number(candle[4]));
 
 
 
-    if (closes.length < 22) {
+    if (closes.length < 50) {
       console.log(`${symbol} : données insuffisantes`);
       continue;
     }
@@ -462,6 +462,8 @@ const closes = sorted.slice(0, -1).map(candle => Number(candle[4]));
       return result;
     };const ema9 = ema(closes, 9);
 const ema21 = ema(closes, 21);
+const ema50 = ema(closes, 50);
+
 
 const recentChanges = closes.slice(-15).map((value, index, array) =>
   index === 0 ? 0 : value - array[index - 1]
@@ -479,7 +481,13 @@ const rsi = averageLoss === 0
 
 let signal = "ATTENTE";
 
-if (ema9 > ema21 && rsi >= 50 && rsi <= 70) {
+if (
+  ema9 > ema21 &&
+  ema21 > ema50 &&
+  rsi >= 52 &&
+  rsi <= 68
+) {
+ 
   signal = "ACHAT POTENTIEL";
 } else if (ema9 < ema21 && rsi >= 30 && rsi <= 50) {
   signal = "VENTE POTENTIELLE";
