@@ -146,7 +146,7 @@ Résultat : ${(portfolio.equity - portfolio.initialCapital).toFixed(2)} €`;
 
 } else if (message === "/test") {
   reply = "🔔 Test de notification NEXTRADER : tout fonctionne !";
-        }
+        
  } else if (message === "/help") {
           reply = "Commandes : /start /status /markets /prices /performance /history /pause /resume /settings /help";
         } else {
@@ -335,7 +335,7 @@ if (chatId) {
 }
 
 }
-  }
+  
 } else if (signal === "ACHAT POTENTIEL" && portfolio.cash >= 100) {
   const invested = Math.min(portfolio.cash, portfolio.initialCapital * 0.10);
   const quantity = (invested * (1 - feeRate)) / price;
