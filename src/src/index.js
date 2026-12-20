@@ -110,7 +110,7 @@ async function scanKrakenMarkets() {
           ((latestClose - previousClose) / previousClose) * 100;
 
         if (change24h >= 2) {
-          opportunities.push({
+          opportunities.push({key: market.key,
             market: market.market,
             price: market.price,
             change24h,
@@ -361,13 +361,21 @@ if (!Array.isArray(portfolio.trades)) {
 }
   await env.NEXTRADER_DATA.put("portfolio", JSON.stringify(portfolio));
   
-const symbols = ["BTC-EUR", "ETH-EUR", "SOL-EUR"];
-for (const symbol of symbols) {
-  await new Promise(resolve => setTimeout(resolve, 1500));
-try {
+const markets = await scanKrakenMarkets();
 
-const pair = symbol === "BTC-EUR" ? "XBTEUR" :
-  symbol === "ETH-EUR" ? "ETHEUR" : "SOLEUR";
+if (markets.length === 0) {
+  console.log("Aucun marché à analyser pour le moment.");
+  return;
+}
+
+for (const market of markets) {
+  const symbol = market.market;
+  const pair = market.key;
+
+  await new Promise(resolve => setTimeout(resolve, 1500));
+
+  try {
+
 
 const response = await fetch(
   `https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=5`,
