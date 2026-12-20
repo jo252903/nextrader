@@ -21,7 +21,7 @@ async function scanKrakenMarkets() {
         pair.wsname?.endsWith("/EUR")
       );
 
-    const opportunities = [];
+    const candidates = [];
 
     for (let i = 0; i < eurPairs.length; i += 20) {
       const batch = eurPairs.slice(i, i + 20);
@@ -43,31 +43,97 @@ async function scanKrakenMarkets() {
         if (!ticker) continue;
 
         const price = Number(ticker.c[0]);
-        const openingPrice = Number(ticker.o);
-        const volume = Number(ticker.v[1]);
-        const change = openingPrice > 0
-          ? ((price - openingPrice) / openingPrice) * 100
-          : 0;
+        const volume24h = Number(ticker.v[1]) * price;
 
-        opportunities.push({
-          market: pair.wsname,
-          price,
-          change24h: change,
-          volume24h: volume * price
-        });
+        if (
+          Number.isFinite(price) &&
+          Number.isFinite(volume24h) &&
+          price > 0 &&
+          volume24h >= 50000
+        ) {
+          candidates.push({
+            key,
+            market: pair.wsname,
+            price,
+            volume24h
+          });
+        }
       }
     }
 
-return opportunities
-  .filter(market => market.volume24h >= 50000 && market.change24h >= 2)
-  .sort((a, b) => b.volume24h - a.volume24h)
-  .slice(0, 10);
+    candidates.sort((a, b) => b.volume24h - a.volume24h);
+
+    const selectedMarkets = candidates.slice(0, 15);
+    const opportunities = [];
+
+    for (const market of selectedMarkets) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      try {
+        const response = await fetch(
+          `https://api.kraken.com/0/public/OHLC?pair=${market.key}&interval=5`
+        );
+
+        if (!response.ok) continue;
+
+        const data = await response.json();
+
+        if (data.error?.length) continue;
+
+        const resultKey = Object.keys(data.result)
+          .find(key => key !== "last");
+
+        if (!resultKey) continue;
+
+        const candles = data.result[resultKey]
+          .sort((a, b) => Number(a[0]) - Number(b[0]));
+
+        const completed = candles.slice(0, -1);
+
+        if (completed.length < 289) continue;
+
+        const latestClose = Number(
+          completed[completed.length - 1][4]
+        );
+
+        const previousClose = Number(
+          completed[completed.length - 289][4]
+        );
+
+        if (
+          !Number.isFinite(latestClose) ||
+          !Number.isFinite(previousClose) ||
+          previousClose <= 0
+        ) continue;
+
+        const change24h =
+          ((latestClose - previousClose) / previousClose) * 100;
+
+        if (change24h >= 2) {
+          opportunities.push({
+            market: market.market,
+            price: market.price,
+            change24h,
+            volume24h: market.volume24h
+          });
+        }
+      } catch (error) {
+        console.log(
+          `${market.market} : ${error.message}`
+        );
+      }
+    }
+
+    return opportunities
+      .sort((a, b) => b.volume24h - a.volume24h)
+      .slice(0, 10);
 
   } catch (error) {
     console.log("Erreur scanner Kraken : " + error.message);
     return [];
   }
 }
+
 
 
 
