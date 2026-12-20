@@ -180,8 +180,10 @@ const currentPaused = paused;
   } else {
     const positions = await Promise.all(symbols.map(async (symbol) => {
       try {
-        const pair = symbol === "BTC-EUR" ? "XBTEUR" :
-          symbol === "ETH-EUR" ? "ETHEUR" : "SOLEUR";
+        const pair = portfolio.positions[symbol].pair ||
+    (symbol === "BTC-EUR" ? "XBTEUR" :
+    symbol === "ETH-EUR" ? "ETHEUR" : "SOLEUR");
+
 
         const response = await fetch(
           `https://api.kraken.com/0/public/Ticker?pair=${pair}`
@@ -360,13 +362,47 @@ if (!Array.isArray(portfolio.trades)) {
   portfolio.trades = [];
 }
   await env.NEXTRADER_DATA.put("portfolio", JSON.stringify(portfolio));
-  
-const markets = await scanKrakenMarkets();
+const scannedMarkets = await scanKrakenMarkets();
+const marketsBySymbol = new Map();
+
+for (const market of scannedMarkets) {
+    const symbol = market.market.replace("/", "-");
+    marketsBySymbol.set(symbol, {
+        ...market,
+        market: symbol
+    });
+}
+
+for (const [storedSymbol, position] of Object.entries(portfolio.positions)) {
+    const symbol = storedSymbol.replace("/", "-");
+
+    if (symbol !== storedSymbol) {
+        portfolio.positions[symbol] = position;
+        delete portfolio.positions[storedSymbol];
+    }
+
+    const fallbackPair =
+        symbol === "BTC-EUR" ? "XBTEUR" :
+        symbol === "ETH-EUR" ? "ETHEUR" :
+        symbol === "SOL-EUR" ? "SOLEUR" : null;
+
+    const pair = position.pair || fallbackPair;
+
+    if (pair && !marketsBySymbol.has(symbol)) {
+        marketsBySymbol.set(symbol, {
+            market: symbol,
+            key: pair
+        });
+    }
+}
+
+const markets = Array.from(marketsBySymbol.values());
 
 if (markets.length === 0) {
-  console.log("Aucun marché à analyser pour le moment.");
-  return;
+    console.log("Aucun marché à analyser pour le moment.");
+    return;
 }
+
 
 for (const market of markets) {
   const symbol = market.market;
@@ -452,6 +488,14 @@ if (ema9 > ema21 && rsi >= 50 && rsi <= 70) {
 const feeRate = 0.004;
 const position = portfolio.positions[symbol];
 
+const currentEquity = portfolio.cash +
+    Object.values(portfolio.positions).reduce(
+        (total, pos) => total + pos.quantity * pos.lastPrice,
+        0
+    );
+
+
+
 if (position) {
   position.lastPrice = price;
 
@@ -496,13 +540,22 @@ if (chatId) {
 
 }
   }
-} else if (signal === "ACHAT POTENTIEL" && portfolio.cash >= 100) {
+} else if (
+    signal === "ACHAT POTENTIEL" &&
+    portfolio.cash >= 100 &&
+    Object.keys(portfolio.positions).length < 5 &&
+  currentEquity > portfolio.initialCapital * 0.90
+
+
+) {
+
   const invested = Math.min(portfolio.cash, portfolio.initialCapital * 0.10);
   const quantity = (invested * (1 - feeRate)) / price;
 
   portfolio.cash -= invested;
 
   portfolio.positions[symbol] = {
+   pair: pair,
     entryPrice: price,
     lastPrice: price,
     quantity,
