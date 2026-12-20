@@ -109,7 +109,7 @@ async function scanKrakenMarkets() {
         const change24h =
           ((latestClose - previousClose) / previousClose) * 100;
 
-        if (change24h >= 2) {
+        if (change24h >= 0.8) {
           opportunities.push({key: market.key,
             market: market.market,
             price: market.price,
