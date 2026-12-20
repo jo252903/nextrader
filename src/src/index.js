@@ -357,6 +357,22 @@ if (chatId) {
   });
 
   console.log(`${symbol} : achat simulé à ${price.toFixed(2)} €`);
+  const chatId = await env.NEXTRADER_DATA.get("telegram_chat_id");
+if (chatId) {
+  try {
+    await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: `🟢 ACHAT SIMULÉ\nMarché : ${symbol}\nPrix d'achat : ${price.toFixed(2)} €\nMontant investi : ${invested.toFixed(2)} €`
+      })
+    });
+  } catch (error) {
+    console.log("Erreur notification achat Telegram : " + error.message);
+  }
+}
+
 }
 
 portfolio.equity = portfolio.cash +
