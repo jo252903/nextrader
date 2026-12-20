@@ -146,7 +146,22 @@ Gain/perte estimé : ${profit.toFixed(2)} €`;
 
         } else if (message === "/markets") {
           reply = "Marchés surveillés : BTC/EUR, ETH/EUR et SOL/EUR.";
-    } else if (message === "/pause") {
+   
+       } else if (message === "/scan") {
+  const opportunities = await scanKrakenMarkets();
+
+  if (opportunities.length === 0) {
+    reply = "Aucune opportunité détectée pour le moment.";
+  } else {
+    reply = "🚀 TOP 10 DES MARCHÉS À SURVEILLER :\n\n" +
+      opportunities.map((market, index) =>
+        `${index + 1}. ${market.market}\n` +
+        `Prix : ${market.price}\n` +
+        `Variation 24h : ${market.change24h.toFixed(2)} %`
+      ).join("\n\n");
+  }
+
+        } else if (message === "/pause") {
   await env.NEXTRADER_DATA.put("paused", "true");
   reply = "NEXTRADER est en pause.";
 } else if (message === "/resume") {
