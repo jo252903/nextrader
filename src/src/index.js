@@ -335,7 +335,7 @@ if (chatId) {
 }
 
 }
-  
+  }
 } else if (signal === "ACHAT POTENTIEL" && portfolio.cash >= 100) {
   const invested = Math.min(portfolio.cash, portfolio.initialCapital * 0.10);
   const quantity = (invested * (1 - feeRate)) / price;
