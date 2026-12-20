@@ -20,7 +20,7 @@ export default {
 
         let reply = "Bienvenue sur NEXTRADER !";
         const portfolio = await env.NEXTRADER_DATA.get("portfolio", "json") || {
-  initialCapital: 1000,
+  initialCapital: 1000,positions:{},
   cash: 1000,
   equity: 1000,
   trades: [],
@@ -317,6 +317,21 @@ if (position) {
     delete portfolio.positions[symbol];
 
     console.log(`${symbol} : vente simulée. Résultat : ${profit.toFixed(2)} €`);
+const chatId = await env.NEXTRADER_DATA.get("telegram_chat_id");
+
+if (chatId) {
+  try{await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: `🔴 VENTE SIMULÉE\nMarché : ${symbol}\nPrix de vente : ${price.toFixed(2)} €\nRésultat : ${profit.toFixed(2)} €`
+    })
+  });} catch (error) {
+  console.log("Erreur notification Telegram : " + error.message);
+}
+
+}
   }
 } else if (signal === "ACHAT POTENTIEL" && portfolio.cash >= 100) {
   const invested = Math.min(portfolio.cash, portfolio.initialCapital * 0.10);
