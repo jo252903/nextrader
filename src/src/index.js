@@ -487,6 +487,7 @@ if (ema9 > ema21 && rsi >= 50 && rsi <= 70) {
   const price = closes[closes.length - 1];
 const feeRate = 0.004;
 const position = portfolio.positions[symbol];
+if (position) position.lastPrice = price;
 
 const currentEquity = portfolio.cash +
     Object.values(portfolio.positions).reduce(
@@ -497,7 +498,7 @@ const currentEquity = portfolio.cash +
 
 
 if (position) {
-  position.lastPrice = price;
+  
 
   const stopLoss = position.entryPrice * 0.99;
   const takeProfit = position.entryPrice * 1.015;
