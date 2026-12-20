@@ -240,7 +240,8 @@ if (candlesData.error && candlesData.error.length > 0) {
 const resultKey = Object.keys(candlesData.result).find(key => key !== "last");
 const candles = candlesData.result[resultKey] || [];
 const sorted = candles.sort((a, b) => Number(a[0]) - Number(b[0]));
-const closes = sorted.map(candle => Number(candle[4]));
+const closes = sorted.slice(0, -1).map(candle => Number(candle[4]));
+
 
 
 
